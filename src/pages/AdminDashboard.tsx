@@ -308,9 +308,11 @@ const AdminDashboard = () => {
                           }
                           className="w-full px-3 py-2 border rounded-md"
                         >
-                          <option value="active">Active</option>
-                          <option value="inactive">Inactive</option>
+                          <option value="planned">Planned</option>
+                          <option value="ongoing">Ongoing</option>
                           <option value="completed">Completed</option>
+                          <option value="delayed">Delayed</option>
+                          <option value="suspended">Suspended</option>
                         </select>
                       </div>
                       <Button onClick={handleAddProject} className="w-full">
@@ -362,10 +364,14 @@ const AdminDashboard = () => {
                             </TableCell>
                             <TableCell>
                               <span className={`px-2 py-1 rounded-full text-xs font-medium ${
-                                project.status === "active"
-                                  ? "bg-green-100 text-green-700"
-                                  : project.status === "completed"
+                                project.status === "ongoing"
                                   ? "bg-blue-100 text-blue-700"
+                                  : project.status === "completed"
+                                  ? "bg-green-100 text-green-700"
+                                  : project.status === "delayed"
+                                  ? "bg-red-100 text-red-700"
+                                  : project.status === "planned"
+                                  ? "bg-yellow-100 text-yellow-700"
                                   : "bg-gray-100 text-gray-700"
                               }`}>
                                 {project.status}
