@@ -29,6 +29,12 @@ interface Project {
   name: string;
   description?: string;
   status: string;
+  scheme_id?: string;
+  facility_id?: string;
+  district_id?: string;
+  start_date?: string;
+  end_date?: string;
+  total_grant_amount?: number;
   created_at: string;
 }
 
@@ -52,7 +58,11 @@ const AdminDashboard = () => {
   const [projectForm, setProjectForm] = useState({
     name: "",
     description: "",
-    status: "active",
+    status: "planned",
+    district_id: "",
+    scheme_id: "",
+    start_date: "",
+    end_date: "",
   });
 
   const [districtForm, setDistrictForm] = useState({
@@ -103,6 +113,9 @@ const AdminDashboard = () => {
         name: projectForm.name,
         description: projectForm.description,
         status: projectForm.status,
+        district_id: projectForm.district_id || null,
+        start_date: projectForm.start_date || null,
+        end_date: projectForm.end_date || null,
       });
 
       if (error) throw error;
@@ -112,13 +125,22 @@ const AdminDashboard = () => {
         description: "Project added successfully",
       });
 
-      setProjectForm({ name: "", description: "", status: "active" });
+      setProjectForm({ 
+        name: "", 
+        description: "", 
+        status: "planned", 
+        district_id: "",
+        scheme_id: "",
+        start_date: "",
+        end_date: "",
+      });
       setIsProjectDialogOpen(false);
       fetchData();
     } catch (error: any) {
+      console.error("Error adding project:", error);
       toast({
         title: "Error",
-        description: error.message,
+        description: error.message || "Failed to add project",
         variant: "destructive",
       });
     }
