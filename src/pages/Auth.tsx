@@ -47,26 +47,40 @@ const Auth = () => {
     setLoading(true);
     
     try {
-      const { error } = await supabase.auth.signInWithPassword({
+      const { error, data } = await supabase.auth.signInWithPassword({
         email,
         password,
       });
 
       if (error) {
         if (error.message.includes("Email not confirmed")) {
-          // Try to auto-confirm by attempting to refresh the session
-          const { data: { session } } = await supabase.auth.getSession();
-          if (session) {
-            navigate("/dashboard");
-            return;
-          }
-          throw new Error("Please confirm your email first. Check your inbox for a confirmation link.");
+          toast({
+            title: "Email Confirmation Required",
+            description: "Please check your email inbox for a confirmation link to activate your account.",
+            variant: "destructive",
+          });
+          return;
+        }
+        if (error.message.includes("Invalid login credentials")) {
+          toast({
+            title: "Invalid Credentials",
+            description: "Email or password is incorrect. Please try again.",
+            variant: "destructive",
+          });
+          return;
         }
         throw error;
       }
-      
-      navigate("/dashboard");
+
+      if (data?.session) {
+        toast({
+          title: "Success",
+          description: "Signed in successfully!",
+        });
+        navigate("/dashboard");
+      }
     } catch (error: any) {
+      console.error("Sign in error:", error);
       toast({
         title: "Error",
         description: error.message || "Failed to sign in",
@@ -101,15 +115,30 @@ const Auth = () => {
     setLoading(true);
 
     try {
+      // First attempt: Sign up without email redirect
       const { error: signUpError, data: signUpData } = await supabase.auth.signUp({
         email,
         password,
         options: {
           emailRedirectTo: `${window.location.origin}/dashboard`,
+          data: {
+            name: name,
+          }
         },
       });
 
-      if (signUpError) throw signUpError;
+      if (signUpError) {
+        // Check if it's a duplicate user error
+        if (signUpError.message.includes("User already registered")) {
+          toast({
+            title: "User Already Exists",
+            description: "This email is already registered. Please sign in instead.",
+            variant: "destructive",
+          });
+          return;
+        }
+        throw signUpError;
+      }
 
       if (signUpData?.user) {
         // Create profile with viewer role for new users
@@ -121,33 +150,54 @@ const Auth = () => {
           status: "active",
         });
 
-        if (profileError) throw profileError;
-      }
+        if (profileError) {
+          // If profile already exists, just continue
+          console.warn("Profile creation note:", profileError);
+        }
 
-      // If signup was successful, try to sign in
-      const { error: signInError, data: signInData } = await supabase.auth.signInWithPassword({
-        email,
-        password,
-      });
+        // Check if email confirmation is required
+        const user = signUpData.user;
+        const emailConfirmed = user.email_confirmed_at !== null;
 
-      // Even if sign-in fails due to email confirmation, the account is created
-      if (signInError && !signInError.message.includes("Email not confirmed")) {
-        throw signInError;
-      }
+        if (emailConfirmed || user.user_metadata?.email_verified) {
+          // Email is already confirmed, sign in immediately
+          const { data: signInData } = await supabase.auth.signInWithPassword({
+            email,
+            password,
+          });
 
-      if (signInData?.session) {
-        toast({
-          title: "Success",
-          description: "Account created successfully. Signing you in as a viewer...",
-        });
-        navigate("/dashboard");
-      } else {
-        toast({
-          title: "Account Created",
-          description: "Account created with viewer access. You can now sign in.",
-        });
+          if (signInData?.session) {
+            toast({
+              title: "Success",
+              description: "Account created successfully. Welcome aboard!",
+            });
+            navigate("/dashboard");
+          }
+        } else {
+          // Email confirmation is required
+          toast({
+            title: "Account Created",
+            description: "A confirmation link has been sent to your email. Please check your inbox and click the link to verify your account.",
+            variant: "default",
+          });
+          // Wait a moment then try to auto-sign in
+          setTimeout(async () => {
+            try {
+              const { data: autoSignIn } = await supabase.auth.signInWithPassword({
+                email,
+                password,
+              });
+              if (autoSignIn?.session) {
+                navigate("/dashboard");
+              }
+            } catch (err) {
+              console.log("Waiting for email confirmation...");
+            }
+          }, 3000);
+        }
       }
     } catch (error: any) {
+      console.error("Sign up error:", error);
       toast({
         title: "Error",
         description: error.message || "Failed to create account",

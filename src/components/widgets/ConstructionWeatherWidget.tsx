@@ -323,7 +323,7 @@ export const ConstructionWeatherWidget: React.FC<ConstructionWeatherWidgetProps>
           </span>
         </div>
         {weather.rainfallAlert && (
-          <p className="text-xs text-red-400 mt-2">⚠️ Construction halted (>50mm threshold)</p>
+          <p className="text-xs text-red-400 mt-2">⚠️ Construction halted ({'>'} 50mm threshold)</p>
         )}
       </div>
 
