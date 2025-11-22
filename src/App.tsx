@@ -17,6 +17,7 @@ import UsersManagement from "./pages/UsersManagement";
 import AdminSettings from "./pages/AdminSettings";
 import ProtectedRoute from "./components/ProtectedRoute";
 import NotFound from "./pages/NotFound";
+import { MissionControlDashboard } from "./components/MissionControlDashboard";
 
 const queryClient = new QueryClient();
 
@@ -29,6 +30,7 @@ const App = () => (
         <Routes>
           {/* User Routes */}
           <Route path="/" element={<Auth />} />
+          <Route path="/mission-control" element={<MissionControlDashboard />} />
           <Route path="/dashboard" element={<DashboardLayout />}>
             <Route index element={<Dashboard />} />
             <Route path="projects" element={<Projects />} />
