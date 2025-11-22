@@ -67,53 +67,12 @@ const UsersManagement = () => {
   };
 
   const handleAddUser = async () => {
-    if (!formData.email || !formData.name) {
-      toast({
-        title: "Error",
-        description: "Please fill in all fields",
-        variant: "destructive",
-      });
-      return;
-    }
-
-    try {
-      // Create auth user
-      const { data: authData, error: authError } = await supabase.auth.admin.createUser({
-        email: formData.email,
-        password: Math.random().toString(36).slice(-12),
-        email_confirm: true,
-      });
-
-      if (authError) throw authError;
-
-      // Create profile
-      if (authData?.user) {
-        const { error: profileError } = await supabase.from("profiles").insert({
-          id: authData.user.id,
-          email: formData.email,
-          name: formData.name,
-          role: formData.role,
-          status: "active",
-        });
-
-        if (profileError) throw profileError;
-
-        toast({
-          title: "Success",
-          description: "User added successfully",
-        });
-
-        setFormData({ email: "", name: "", role: "viewer" });
-        setIsDialogOpen(false);
-        fetchUsers();
-      }
-    } catch (error: any) {
-      toast({
-        title: "Error",
-        description: error.message,
-        variant: "destructive",
-      });
-    }
+    toast({
+      title: "Info",
+      description: "User creation requires admin API access. Please use Supabase dashboard to create users, then assign roles here.",
+      variant: "default",
+    });
+    setIsDialogOpen(false);
   };
 
   const handleDeleteUser = async (userId: string) => {
